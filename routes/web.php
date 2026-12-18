@@ -4,14 +4,28 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use App\Models\User;
 use App\Models\Vecino;
+use App\Auth\TabSessionGuard;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Http\Request as HttpRequest;
 use App\Services\AuditService;
 
 Route::get('/', function () {
     return view('welcome');
 });
+Route::post('/tab-session/token', function (HttpRequest $request) {
+    $tabId = TabSessionGuard::tabIdFromRequest($request);
+
+    abort_unless($tabId !== null, 400);
+
+    $token = Str::random(64);
+    Cache::put('tab-session-token:'.$token, $tabId, now()->addHours(2));
+
+    return response()->json(['token' => $token]);
+})->middleware('web')->withoutMiddleware(VerifyCsrfToken::class);
 Route::redirect('/register', '/admin/login');
 Route::get('/vecinos/{id}/certificado', function ($id) {
     $vecino = Vecino::with('user.organizacion')->findOrFail($id);
@@ -60,11 +74,8 @@ Route::post('/admin/proyectos-externos/actualizar-fondos', function () {
     return redirect()->back()->with('status', 'Los fondos se actualizaron correctamente.');
 })->middleware('auth')->name('proyectos.externos.actualizar');
 
-Route::get('/salir', function (Request $request) {
+Route::get('/salir', function () {
     Auth::logout();
-
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
 
     return redirect('/');
 });

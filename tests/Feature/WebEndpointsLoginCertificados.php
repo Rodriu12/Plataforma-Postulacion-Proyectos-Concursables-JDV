@@ -12,14 +12,14 @@ it('redirige el registro a la página de login de Filament', function () {
     $this->get('/register')->assertRedirect('/admin/login');
 });
 
-it('cierra la sesión de un usuario autenticado e invalida la sesión', function () {
+it('cierra la sesión del usuario sin invalidar los datos de otras pestañas', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
         ->withSession(['logout-test-marker' => 'present'])
         ->get('/salir')
         ->assertRedirect('/')
-        ->assertSessionMissing('logout-test-marker');
+        ->assertSessionHas('logout-test-marker', 'present');
 
     $this->assertGuest();
 });
