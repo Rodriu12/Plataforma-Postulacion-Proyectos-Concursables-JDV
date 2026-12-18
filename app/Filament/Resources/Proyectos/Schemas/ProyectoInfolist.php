@@ -11,7 +11,7 @@ class ProyectoInfolist
     {
         return $schema
             ->components([
-                TextEntry::make('organizacion.id')
+                TextEntry::make('organizacion.nombre')
                     ->label('Organizacion'),
                 TextEntry::make('titulo'),
                 TextEntry::make('descripcion')
