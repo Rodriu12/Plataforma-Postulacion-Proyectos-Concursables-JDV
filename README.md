@@ -14,9 +14,15 @@ Plataforma web de gestión comunitaria desarrollada para optimizar la administra
 
 ![Inicio de sesión de Vecindar](public/screenshots/login.png)
 
-### Escritorio administrativo
+### Escritorio administrativo - Administrador Central
 
 ![Escritorio administrativo de Vecindar](public/screenshots/escritorio.png)
+
+### Escritorio según el rol
+
+La vista del escritorio cambia según el tipo de usuario. El administrador central dispone de la gestión completa, la directiva administra los recursos de su organización y los vecinos y voluntarios tienen acceso a las funciones correspondientes a su participación comunitaria.
+
+![Vistas del escritorio para administrador central, directiva, vecino y voluntario](public/screenshots/escritorio-roles.png)
 
 ---
 
