@@ -22,7 +22,21 @@ Plataforma web de gestión comunitaria desarrollada para optimizar la administra
 
 La vista del escritorio cambia según el tipo de usuario. El administrador central dispone de la gestión completa, la directiva administra los recursos de su organización y los vecinos y voluntarios tienen acceso a las funciones correspondientes a su participación comunitaria.
 
-![Vistas del escritorio para administrador central, directiva, vecino y voluntario](public/screenshots/escritorio-roles.png)
+#### Administrador central
+
+![Escritorio del administrador central](public/screenshots/escritorio-admin-central.png)
+
+#### Directiva
+
+![Escritorio de la directiva](public/screenshots/escritorio-directiva.png)
+
+#### Vecino
+
+![Escritorio del vecino](public/screenshots/escritorio-vecino.png)
+
+#### Voluntario
+
+![Escritorio del voluntario](public/screenshots/escritorio-voluntario.png)
 
 ---
 
