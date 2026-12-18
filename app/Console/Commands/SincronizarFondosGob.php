@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use App\Models\ProyectoExterno;
+use App\Services\AuditService;
 use Illuminate\Support\Facades\Log;
 
 class SincronizarFondosGob extends Command
@@ -60,6 +61,13 @@ class SincronizarFondosGob extends Command
 
             if (!$response->successful()) {
                 $this->error('No se pudo conectar a la página. Código: ' . $response->status());
+                app(AuditService::class)->record(
+                    action: 'sync_funds',
+                    module: 'operaciones_automaticas',
+                    description: 'Falló la sincronización de fondos gubernamentales.',
+                    status: 'error',
+                    reason: 'Código HTTP ' . $response->status(),
+                );
                 return;
             }
 
@@ -158,9 +166,25 @@ class SincronizarFondosGob extends Command
 
             $this->info("¡Sincronización exitosa! Se procesaron {$contadorNuevos} registros detectando sus estados.");
 
+            app(AuditService::class)->record(
+                action: 'sync_funds',
+                module: 'operaciones_automaticas',
+                description: 'Sincronización de fondos gubernamentales completada.',
+                newValues: [
+                    'processed_records' => $contadorNuevos,
+                ],
+            );
+
         } catch (\Exception $e) {
             $this->error('Error durante el scraping: ' . $e->getMessage());
             Log::error('Error en SincronizarFondosGob: ' . $e->getMessage());
+            app(AuditService::class)->record(
+                action: 'sync_funds',
+                module: 'operaciones_automaticas',
+                description: 'Falló la sincronización de fondos gubernamentales.',
+                status: 'error',
+                reason: $e->getMessage(),
+            );
         }
     }
 }
