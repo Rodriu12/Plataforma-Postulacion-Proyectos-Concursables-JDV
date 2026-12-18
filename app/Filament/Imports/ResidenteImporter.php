@@ -3,6 +3,7 @@
 namespace App\Filament\Imports;
 
 use App\Models\User;
+use App\Services\AuditService;
 use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Importer;
 use Filament\Actions\Imports\Models\Import;
@@ -162,6 +163,17 @@ class ResidenteImporter extends Importer
 
     public static function getCompletedNotificationBody(Import $import): string
     {
+        app(AuditService::class)->record(
+            action: 'imported',
+            module: 'importaciones',
+            subject: $import,
+            description: 'Importación de residentes completada.',
+            newValues: [
+                'successful_rows' => $import->successful_rows,
+                'failed_rows' => $import->getFailedRowsCount(),
+            ],
+        );
+
         $body = 'Se importaron ' . number_format($import->successful_rows) . ' fila(s). Las personas con organización asignada recibirán un correo para definir su contraseña.';
 
         if ($failedRowsCount = $import->getFailedRowsCount()) {

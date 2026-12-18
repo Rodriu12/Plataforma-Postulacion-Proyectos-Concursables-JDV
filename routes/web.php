@@ -7,6 +7,7 @@ use App\Models\Vecino;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use App\Services\AuditService;
 
 Route::get('/', function () {
     return view('welcome');
@@ -41,6 +42,13 @@ Route::get('/vecinos/{id}/certificado', function ($id) {
         'sectorOrganizacion' => $sectorOrganizacion,
         'comuna' => 'Yumbel',
     ])->setPaper('a4', 'portrait');
+
+    app(AuditService::class)->record(
+        action: 'downloaded',
+        module: 'vecinos',
+        subject: $vecino,
+        description: 'Descargó el certificado de residencia.',
+    );
 
     return $pdf->download('Certificado-Residencia-' . $vecino->rut . '.pdf');
 })->middleware('auth')->name('vecino.certificado');
