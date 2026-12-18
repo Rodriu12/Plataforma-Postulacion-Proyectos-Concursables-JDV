@@ -21,6 +21,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/android-copy
 Homestead.json
 Homestead.yaml
 Thumbs.db
