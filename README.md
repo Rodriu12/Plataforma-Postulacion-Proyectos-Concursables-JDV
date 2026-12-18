@@ -4,6 +4,22 @@ Plataforma web de gestión comunitaria desarrollada para optimizar la administra
 
 ---
 
+## Capturas de pantalla
+
+### Página de bienvenida
+
+![Página de bienvenida de Vecindar](public/screenshots/bienvenida.png)
+
+### Inicio de sesión
+
+![Inicio de sesión de Vecindar](public/screenshots/login.png)
+
+### Escritorio administrativo
+
+![Escritorio administrativo de Vecindar](public/screenshots/escritorio.png)
+
+---
+
 ## Estructura del Proyecto
 
 A continuación se detalla la organización general de los directorios y archivos principales del repositorio:
