@@ -21,6 +21,12 @@ class ProyectoPolicy
         return in_array($user->role, User::ROLES_DIRECTIVA);
     }
 
+    public function viewAnyApi(User $user): bool
+    {
+        return in_array($user->role, array_merge(User::ROLES_DIRECTIVA, ['vecino', 'voluntario']), true)
+            && ($user->esAdminCentral() || filled($user->organizacion_id));
+    }
+
     public function view(User $user, Proyecto $proyecto): bool
     {
         return $this->puedeGestionar($user, $proyecto);

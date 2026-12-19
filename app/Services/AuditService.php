@@ -109,6 +109,14 @@ class AuditService
 
     private function resolveActor(): ?Model
     {
+        if (app()->bound('request')) {
+            $requestUser = request()->user();
+
+            if ($requestUser instanceof Model) {
+                return $requestUser;
+            }
+        }
+
         $user = Auth::guard()->user();
 
         return $user instanceof Model ? $user : null;
@@ -122,6 +130,10 @@ class AuditService
 
         $origin = request()->header('X-App-Origin')
             ?? request()->header('X-Platform');
+
+        if ($origin === null && request()->is('api/*')) {
+            return 'android';
+        }
 
         return in_array($origin, ['web', 'android', 'system'], true)
             ? $origin
