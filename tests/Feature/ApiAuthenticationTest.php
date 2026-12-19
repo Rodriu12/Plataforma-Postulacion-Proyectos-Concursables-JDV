@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\AuditEvent;
 
 it('permite iniciar sesión desde Android y devuelve un token', function () {
     $user = User::factory()->create([
@@ -28,6 +29,12 @@ it('permite iniciar sesión desde Android y devuelve un token', function () {
                 'is_active',
             ],
         ]);
+
+    expect(AuditEvent::query()
+        ->where('action', 'login')
+        ->where('actor_id', $user->id)
+        ->where('origin', 'android')
+        ->exists())->toBeTrue();
 });
 
 it('rechaza credenciales inválidas', function () {
@@ -42,6 +49,12 @@ it('rechaza credenciales inválidas', function () {
     ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('email');
+
+    expect(AuditEvent::query()
+        ->where('action', 'login_failed')
+        ->where('module', 'seguridad')
+        ->where('origin', 'android')
+        ->exists())->toBeTrue();
 });
 
 it('rechaza cuentas inactivas', function () {
@@ -80,9 +93,22 @@ it('devuelve el usuario autenticado y permite cerrar sesión', function () {
         ->assertJsonPath('user.id', $user->id)
         ->assertJsonPath('user.role', 'voluntario');
 
+    expect(AuditEvent::query()
+        ->where('action', 'consulted')
+        ->where('module', 'seguridad')
+        ->where('actor_id', $user->id)
+        ->where('origin', 'android')
+        ->exists())->toBeTrue();
+
     $this->withToken($token)
         ->postJson('/api/auth/logout')
         ->assertOk();
+
+    expect(AuditEvent::query()
+        ->where('action', 'logout')
+        ->where('actor_id', $user->id)
+        ->where('origin', 'android')
+        ->exists())->toBeTrue();
 
     app('auth')->forgetGuards();
 
