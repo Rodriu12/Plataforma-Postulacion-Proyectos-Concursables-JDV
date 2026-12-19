@@ -13,7 +13,7 @@ class ProyectoController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        Gate::authorize('viewAny', Proyecto::class);
+        Gate::authorize('viewAnyApi', Proyecto::class);
         $query = $this->scopedQuery($request);
         $data = $request->validate([
             'estado' => ['sometimes', 'in:borrador,en_postulacion,adjudicado,rechazado,en_ejecucion,rendido'],

@@ -66,6 +66,38 @@ it('scopes project listing and CRUD to the authenticated directorate organizatio
         ->assertJsonPath('proyecto.estado', 'en_postulacion');
 });
 
+it('allows neighbors to view only their organization projects without write access', function () {
+    $organization = apiOrganization('Proyectos del Barrio');
+    $otherOrganization = apiOrganization('Proyectos de otro barrio');
+    $neighbor = apiUser($organization, 'vecino');
+    $ownProject = Proyecto::create([
+        'organizacion_id' => $organization->id,
+        'titulo' => 'Proyecto comunitario',
+        'monto_solicitado' => 100000,
+        'estado' => 'en_ejecucion',
+    ]);
+    Proyecto::create([
+        'organizacion_id' => $otherOrganization->id,
+        'titulo' => 'Proyecto ajeno',
+        'monto_solicitado' => 200000,
+        'estado' => 'en_ejecucion',
+    ]);
+
+    $this->actingAs($neighbor, 'sanctum')
+        ->getJson('/api/proyectos')
+        ->assertOk()
+        ->assertJsonCount(1, 'proyectos')
+        ->assertJsonPath('proyectos.0.id', $ownProject->id);
+
+    $this->actingAs($neighbor, 'sanctum')
+        ->postJson('/api/proyectos', ['titulo' => 'No autorizado'])
+        ->assertForbidden();
+
+    $this->actingAs($neighbor, 'sanctum')
+        ->patchJson("/api/proyectos/{$ownProject->id}", ['titulo' => 'Cambio no autorizado'])
+        ->assertForbidden();
+});
+
 it('limits neighbor access to the signed-in user and denies user administration to non-managers', function () {
     $organization = apiOrganization('Barrio Central');
     $neighbor = apiUser($organization, 'vecino');
